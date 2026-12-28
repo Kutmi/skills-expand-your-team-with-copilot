@@ -479,6 +479,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderActivityCard(name, details) {
     const activityCard = document.createElement("div");
     activityCard.className = "activity-card";
+    activityCard.dataset.activityName = name;
+    activityCard.tabIndex = -1;
 
     // Calculate spots and capacity
     const totalSpots = details.max_participants;
@@ -556,6 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </ul>
       </div>
       <div class="activity-card-actions">
+        <button class="share-button" type="button">Share activity</button>
         ${
           currentUser
             ? `
@@ -574,6 +577,9 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
+    const shareButton = activityCard.querySelector(".share-button");
+    shareButton.addEventListener("click", () => shareActivity(name, details));
+
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
     deleteButtons.forEach((button) => {
@@ -591,6 +597,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     activitiesList.appendChild(activityCard);
+
+    const sharedActivity = new URLSearchParams(
+      window.location.hash.slice(1)
+    ).get("activity");
+    if (sharedActivity === name) {
+      activityCard.classList.add("shared-activity");
+      activityCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      activityCard.focus({ preventScroll: true });
+    }
+  }
+
+  async function shareActivity(name, details) {
+    const shareUrl = new URL(window.location.href);
+    shareUrl.hash = new URLSearchParams({ activity: name }).toString();
+    const shareData = {
+      title: `${name} - Mergington High School`,
+      text: `${details.description} ${formatSchedule(details)}`,
+      url: shareUrl.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") {
+          return;
+        }
+        console.error("Error sharing activity:", error);
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl.href);
+      showMessage("Activity link copied. Share it with a friend!", "success");
+    } catch (error) {
+      console.error("Error copying activity link:", error);
+      showMessage("Could not share this activity. Please try again.", "error");
+    }
   }
 
   // Event listeners for search and filter
