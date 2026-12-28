@@ -187,7 +187,23 @@ section h3 {
   margin-top: auto;
   padding-top: 10px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.share-button {
+  width: 100%;
+  background-color: #e8eaf6;
+  color: var(--primary);
+}
+
+.share-button:hover {
+  background-color: #d7daf0;
+}
+
+.activity-card.shared-activity {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
 }
 
 /* Activity Tag */
